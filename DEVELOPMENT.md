@@ -13,6 +13,7 @@ manifest.webmanifest   アプリとして追加するための設定
 icons/                 アプリアイコン（tools/make_icons.py で作る）
 og.png                 SNS 共有用の画像（tools/make_og.py で作る）
 docs/sources.md        表の出典と照合の状況
+docs/screenshots/      README のスクリーンショット（tools/screenshots.py で撮る）
 tests/test.js          表の検査テスト
 .github/workflows/     push 時の自動テスト
 ```
