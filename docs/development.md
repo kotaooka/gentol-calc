@@ -1,6 +1,6 @@
 # 開発者向け情報（gentol-calc）
 
-利用者向けの説明は [README.md](README.md) にあります。
+利用者向けの説明は [README.md](../README.md) にあります。
 
 ## ファイル構成
 
@@ -16,6 +16,7 @@ docs/sources.md        表の出典と照合の状況
 docs/screenshots/      README のスクリーンショット（tools/screenshots.py で撮る）
 tests/test.js          表の検査テスト
 .github/workflows/     push 時の自動テスト
+docs/development.md    この文書
 ```
 
 ## 更新して公開するとき
@@ -29,7 +30,9 @@ tests/test.js          表の検査テスト
 node tests/test.js    # 不一致があれば終了コード 1
 ```
 
-## 表の持ち方
+## 実装のメモ
+
+### 表の持ち方
 
 - **範囲の判定は 2 通り**。`his`・`tH`・`wH` を持つ表は「〜を超え〜以下」（最初の範囲は下限を含む）で、`idx()` で引きます。`tL`・`wL` を持つ表は「〜以上〜未満」（最後の範囲は `tMax`・`wMax` 以下、`wMaxOpen` なら未満）で、`idxGE()` で引きます
 - **値**：`null` は規格に値がない欄（画面では「—」）、`undefined` は資料で確かめられていない欄（画面では「不明」）
@@ -41,11 +44,11 @@ node tests/test.js    # 不一致があれば終了コード 1
 - **ISO 3302-1**：表の最後の範囲を超える寸法は、呼び寸法に `pct`（%）を掛けます
 - **JIS H 4100** の中空部を囲む肉厚：肉厚 × % を、表の最小・最大で制限します
 
-## 規格を足すとき
+### 規格を足すとき
 
 `js/app.js` の `STDS` に 1 項目を足します。`def`（条件の初期値）、`ui(c)`（条件の画面）、`solve(p, c)`（表引き。`ok` なら `tol`・`tolStr`・`lo`・`hi`、だめなら `note` と、規格の選択ボタンに出す短い理由 `short`）、`tables(p, c, R)`（早見表）を持たせます。`strip` を返すと「ほかの等級・区分なら」に並び、押すとその `set` が条件に入ります。
 
-## 入力の保存
+### 入力の保存
 
 localStorage のキー `gentol-calc-v2`（寸法、選んだ規格、規格ごとの条件）。読み書きはすべて try/catch で囲み、保存できない環境でも動きます。テーマは QC Workbench の全ツールで共通のキー `qc-workbench-theme`。
 
@@ -63,7 +66,7 @@ BIZUDPGothic-Regular.ttf / -Bold.ttf（Google Fonts 版）を探す。省略時�
 
 ## コードの根拠（規格・資料）
 
-コードの各所が依っている規格・表・資料。`` の中はその根拠を使う宣言。
+コードの各所が依っている規格・表・資料です。`` の中は、その根拠を使っている宣言です。
 
 ### `js/app.js`
 
