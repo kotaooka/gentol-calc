@@ -48,3 +48,40 @@ node tests/test.js    # 不一致があれば終了コード 1
 ## 入力の保存
 
 localStorage のキー `gentol-calc-v2`（寸法、選んだ規格、規格ごとの条件）。読み書きはすべて try/catch で囲み、保存できない環境でも動きます。テーマは QC Workbench の全ツールで共通のキー `qc-workbench-theme`。
+
+## ツールの使い方
+
+### `tools/make_og.py`
+
+- SNS 共有用の画像 og.png（1200×630）を作る
+- 文字は画像に焼き込む。字体は BIZ UDPゴシック（QC Workbench の DESIGN.md 2）
+- 実行: python tools/make_og.py [フォントのフォルダ]
+
+```
+BIZUDPGothic-Regular.ttf / -Bold.ttf（Google Fonts 版）を探す。省略時は C:\Windows\Fonts と ~/.fonts
+```
+
+## コードの根拠（規格・資料）
+
+コードの各所が依っている規格・表・資料。`` の中はその根拠を使う宣言。
+
+### `js/app.js`
+
+- `const $ = s => document.querySelector(s);`：規格の表は tables.js。各規格は STDS に 1 項目で、条件の画面（ui）と表引き（solve）を持つ
+- `function grid({ title, rowHeads, colHeads, vals, hr = -1, hc = -1, fmt`：早見表 1 枚。vals[r][c] が null は「—」、undefined は「不明」
+
+### `js/tables.js`
+
+- `const LIN = {`：---- JIS B 0405 / B 0419 ----
+- `const DIN = {`：---- DIN 16901:1982 表2 一般公差（±mm）----
+- `const CT = {`：---- JIS B 0403:1995 表1 鋳造公差（全幅 mm）。行＝寸法範囲、列＝CT1〜CT16 ----
+- `const CT_GUIDE = {`：長期間製造する鋳放し鋳造品の公差等級の目安（附属書 B）。q は 1 資料だけで確かめた行
+- `const PR = {`：---- JIS B 0408:1991 金属プレス加工品の普通寸法許容差（±mm）----
+- `const PR = {`：P：表1 打抜き（A/B/C = JIS B 0405 の f/m/c 相当）、D：表2 曲げ及び絞り（A/B/C = m/c/v 相当）
+- `const SH = {`：---- JIS B 0410:1991 金属板せん断加工品の普通公差（直刃せん断機、板厚 12 mm 以下）----
+- `W: {`：表1 切断幅の普通寸法許容差（±mm）
+- `S: {`：表2 真直度の普通公差（切断長さ）
+- `Q: {`：表3 直角度の普通公差（短辺の長さ。長辺をデータムにとる）
+- `const R_M = { // 成形品（±mm）。160 mm を超える分は呼び寸法 × %`：---- ISO 3302-1 ----
+- `const H4000 = {`：JIS H 4000：GL 型（〜を超え〜以下）。1999年版の値
+- `const H4100 = {`：JIS H 4100:2015 表9（普通級）・表10（特殊級）。2欄（中実部）は ±mm、3欄（中空部を囲む肉厚）は % と上下の限り

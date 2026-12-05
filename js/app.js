@@ -1,14 +1,9 @@
-// 普通公差計算機：画面処理（① 寸法 → ② 規格 → ③ 条件と結果、早見表、入力の保存、テーマ、Service Worker の登録）
-// 規格の表は tables.js。各規格は STDS に 1 項目で、条件の画面（ui）と表引き（solve）を持つ
 
-// =====================================================================
-// 共通の部品
-// =====================================================================
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-const idx = (v, his) => his.findIndex(h => v <= h + 1e-9);                 // 「〜を超え〜以下」（最初の範囲は下限を含む）
-const idxGE = (v, lows, max, maxOpen) => {                                   // 「〜以上〜未満」（最後の範囲は max 以下、maxOpen なら未満）
+const idx = (v, his) => his.findIndex(h => v <= h + 1e-9);
+const idxGE = (v, lows, max, maxOpen) => {
   if (v < lows[0] - 1e-9) return -1;
   if (maxOpen ? v >= max - 1e-9 : v > max + 1e-9) return -1;
   for (let i = lows.length - 1; i >= 0; i--) if (v >= lows[i] - 1e-9) return i;
@@ -24,7 +19,6 @@ const dms = deg => { let s = Math.round(deg * 3600); const neg = s < 0; s = Math
 const geHeads = (lows, max, first, maxOpen) => lows.map((l, i) => i === 0 && first ? first : i < lows.length - 1 ? `${l}以上${lows[i + 1]}未満` : (max === Infinity ? `${l}以上` : `${l}以上${max}${maxOpen ? "未満" : "以下"}`));
 const glHeads = (his, min) => his.map((h, i) => i === 0 ? (min !== undefined ? `${min}〜${h}` : `${h}以下`) : `${his[i - 1]}超〜${h}`);
 
-// 寸法を読む
 function parse(raw, kind) {
   const s = String(raw).normalize("NFKC").replace(/\s+/g, "").trim();
   if (!s) return null;
@@ -39,13 +33,11 @@ function parse(raw, kind) {
 }
 const KIND = { lin: "長さ", ch: "面取り・かどの丸み", ang: "角度" };
 
-// 結果を作る
 const pm = (p, tol, extra = {}) => {
   const d = Math.max(decOf(p.str), decOf(String(+tol.toFixed(4))));
   return Object.assign({ ok: true, tol, tolStr: "±" + nat(tol), lo: fx(p.val - tol, d), hi: fx(p.val + tol, d) }, extra);
 };
 const ng = (note, short, extra = {}) => Object.assign({ ok: false, note, short: short || "表にない" }, extra);
-// 規格に共通の入力の確認（角度は機械加工だけ）
 function baseErr(p, ang) {
   if (p.type === "bad") return ng("寸法を数値で入れてください。", "—");
   if (p.type === "ang" && !ang) return ng("角度は機械加工（JIS B 0405）でだけ引けます。", "角度は対象外");
@@ -53,7 +45,6 @@ function baseErr(p, ang) {
   return null;
 }
 
-// 早見表 1 枚。vals[r][c] が null は「—」、undefined は「不明」
 function grid({ title, rowHeads, colHeads, vals, hr = -1, hc = -1, fmt = nat, q, allQ, src, corner = "" }) {
   let h = `<div class="qwrap"><h3>${title}</h3><div class="scroll"><table class="qt"><thead><tr><th>${corner}</th>${colHeads.map((x, c) => `<th class="num${c === hc ? " hl" : ""}">${x}</th>`).join("")}</tr></thead><tbody>`;
   vals.forEach((row, r) => {
@@ -68,22 +59,17 @@ function grid({ title, rowHeads, colHeads, vals, hr = -1, hc = -1, fmt = nat, q,
 }
 const rules = items => `<ul class="rules">${items.map(t => `<li>${t}</li>`).join("")}</ul>`;
 
-// 条件の部品
 const segUI = (key, label, opts, cur, mono) => `<div class="field" data-wrap="${key}"><span class="nm">${label}</span><div class="seg${mono ? " mono" : ""}" role="group" aria-label="${label}">${opts.map(([v, t, title]) => `<button type="button" data-seg="${key}" data-v="${v}" aria-pressed="${String(v) === String(cur)}"${title ? ` title="${title}"` : ""}>${t}</button>`).join("")}</div></div>`;
 const selUI = (key, label, opts, cur) => `<div class="field" data-wrap="${key}"><label class="lb" for="c-${key}">${label}</label><select id="c-${key}" data-c="${key}">${opts.map(([v, t]) => `<option value="${v}"${String(v) === String(cur) ? " selected" : ""}>${t}</option>`).join("")}</select></div>`;
 const txtUI = (key, label, cur, hint) => `<div class="field" data-wrap="${key}"><label class="lb" for="c-${key}">${label}</label><input type="text" inputmode="decimal" id="c-${key}" data-c="${key}" value="${esc(cur ?? "")}">${hint ? `<p class="hint">${hint}</p>` : ""}</div>`;
 const chkUI = (key, label, cur) => `<label class="chk" data-wrap="${key}"><input type="checkbox" id="c-${key}" data-c="${key}"${cur ? " checked" : ""}>${label}</label>`;
 const hint = t => `<p class="hint">${t}</p>`;
 
-// =====================================================================
-// 規格の定義
-// =====================================================================
 const LC = ["f", "m", "c", "v"], LCN = { f: "精級", m: "中級", c: "粗級", v: "極粗級" };
 
 function geoVal(T, L, g) { const i = idx(L, T.his); return i < 0 ? null : nat(T[g][i]); }
 const card = (t, v, s) => `<div class="card"><span class="t">${t}</span><span class="v${v === null ? " na" : ""}">${v === null ? "規定なし" : v}</span>${s ? `<span class="s">${s}</span>` : ""}</div>`;
 
-// 板厚の表を引く（GL 型・GE 型共通）
 function thkLookup(T, p, w, nRows) {
   const isGL = !!T.tH;
   nRows = nRows || T.v.length;
@@ -109,7 +95,6 @@ function thkTable(T, L, nRows) {
 const PRN = { P: "打抜き", D: "曲げ・絞り" };
 const matShort = i => { const n = DIN_MAT[i][0]; const g = n.match(/^グループ (\d+)/); return g ? "G" + g[1] : n.split(/ \/ |（|、/)[0] + (/ \/ |、/.test(n) ? " ほか" : ""); };
 const STDS = [
-  // ---------------- 機械加工 ----------------
   { id: "mach", group: "普通公差", name: "機械加工", sub: "JIS B 0405 / B 0419",
     def: { lin: "m", geo: "K", side: "" }, stripKeys: ["lin"],
     brief: c => `${c.lin}級・幾何${c.geo}`,
@@ -160,7 +145,6 @@ const STDS = [
           src: "JIS B 0405:1991（ISO 2768-1）、JIS B 0419:1991（ISO 2768-2）。表の値は規格の内容から起こしたもので、規格票との照合はまだです。" });
     } },
 
-  // ---------------- 金属プレス加工品 ----------------
   { id: "press", group: "普通公差", name: "プレス加工品", sub: "JIS B 0408",
     def: { proc: "P", cls: "B" }, stripKeys: ["cls"],
     brief: c => `${PRN[c.proc]}・${c.cls}級`,
@@ -185,7 +169,6 @@ const STDS = [
           "金属板のせん断加工品は対象外で、JIS B 0410によります。"]);
     } },
 
-  // ---------------- 金属板せん断加工品 ----------------
   { id: "shear", group: "普通公差", name: "せん断加工品", sub: "JIS B 0410（直刃シャー）",
     def: { t: "1.6", cls: "A" }, stripKeys: ["cls"],
     brief: c => `t ${c.t || "?"}・${c.cls}級`,
@@ -224,7 +207,6 @@ const STDS = [
         rules(["「—」は規格に値がない欄です。板厚6 mmを超える板にはA級がありません。"]);
     } },
 
-  // ---------------- 樹脂成形品 ----------------
   { id: "din", group: "普通公差", name: "樹脂成形品", sub: "DIN 16901一般公差",
     def: { mat: 0, ab: "B", thick: false }, stripKeys: [],
     brief: c => `${matShort(c.mat)}・${c.ab}${c.thick ? "・厚肉" : ""}`,
@@ -254,7 +236,6 @@ const STDS = [
         rules(["材料と公差グループの対応はDIN 16901表1の「一般公差」の列によります。UF/MF無機充塡は資料で食い違うため外しました。", "表1の注記：無強化の結晶性樹脂で肉厚が4 mmを超える場合は1つ上のグループを使います。"]);
     } },
 
-  // ---------------- 鋳造品 ----------------
   { id: "cast", group: "普通公差", name: "鋳造品", sub: "JIS B 0403（ISO 8062）",
     def: { ct: 9, wall: false }, stripKeys: [],
     brief: c => `CT${c.ct}${c.wall ? "・肉厚" : ""}`,
@@ -284,7 +265,6 @@ const STDS = [
           src: "砂型の2行は2資料で一致。点線の下線の金型・ダイカストの行は1資料だけ。精密鋳造（ロストワックス）の行は資料によって分け方が違うため載せていません。" });
     } },
 
-  // ---------------- ゴム製品 ----------------
   { id: "rub", group: "普通公差", name: "ゴム製品", sub: "ISO 3302-1",
     def: { mode: "M", cls: "M2", fc: "F" }, stripKeys: ["cls"],
     brief: c => `${{ M: "成形品", E: "押出断面", L: "切断長さ" }[c.mode]}・${rubKey(c).replace(/([FC])$/, " $1")}`,
@@ -312,7 +292,6 @@ const STDS = [
         src: isM ? "ISO 3302-1:2014。3資料（1996年版を名乗るものを含む）で一致。最後の列は呼び寸法に掛ける割合。" : c.mode === "E" ? "ISO 3302-1:2014。3資料で一致。100 mm超の割合は1資料だけ。" : "ISO 3302-1:2014。3資料で一致。4000 mm超は呼び寸法に掛ける割合。" });
     } },
 
-  // ---------------- 冷間圧延鋼板 ----------------
   { id: "g3141", group: "板厚・肉厚", name: "冷延鋼板", sub: "JIS G 3141（SPCCなど）",
     def: { tbl: "A", w: "1000" }, stripKeys: ["tbl"], thick: true,
     brief: c => `表${c.tbl}・幅${c.w || "?"}`,
@@ -328,7 +307,6 @@ const STDS = [
     },
     tables: (p, c, R) => thkTable(c.tbl === "A" ? G3141A : G3141B, R.L) },
 
-  // ---------------- 冷間圧延ステンレス鋼板 ----------------
   { id: "g4305", group: "板厚・肉厚", name: "ステンレス鋼板", sub: "JIS G 4305冷間圧延",
     def: { form: "plate", grade: "std", w: "1000" }, stripKeys: ["grade"], thick: true,
     brief: c => `${c.form === "strip" ? "帯" : "板"}・${c.grade === "ET" ? "ET" : "標準"}・幅${c.w || "?"}`,
@@ -346,7 +324,6 @@ const STDS = [
     },
     tables(p, c, R) { const T = c.grade === "ET" ? G4305ET : G4305STD; return thkTable(T, R.L, T === G4305STD && c.form === "strip" ? 14 : 0); } },
 
-  // ---------------- アルミニウム板 ----------------
   { id: "h4000", group: "板厚・肉厚", name: "アルミ板", sub: "JIS H 4000",
     def: { roll: "c", grp: "1", w: "1000" }, stripKeys: ["grp"], thick: true,
     brief: c => `${c.roll === "c" ? "冷間" : "熱間"}・その${c.grp}・幅${c.w || "?"}`,
@@ -365,7 +342,6 @@ const STDS = [
     },
     tables(p, c, R) { const T = h4000T(c); return T ? thkTable(T, R.L) : ""; } },
 
-  // ---------------- アルミニウム押出形材 ----------------
   { id: "h4100", group: "板厚・肉厚", name: "アルミ押出形材", sub: "JIS H 4100肉厚",
     def: { grp: "1", grade: "n", d: "120", part: "solid" }, stripKeys: ["grade", "grp"], thick: true,
     brief: c => `${c.grade === "s" ? "特殊級" : "普通級"}・G${c.grp}・外接円${c.d || "?"}${c.part === "hollow" ? "・中空" : ""}`,
@@ -409,21 +385,15 @@ const rubKey = c => c.mode === "M" ? (c.cls === "M4" ? "M4" : c.cls + c.fc) : c.
 const h4000T = c => c.roll === "c" ? (c.grp === "1" ? H4000.c1 : H4000.c2) : (c.grp === "1" ? H4000.h1 : null);
 const S = id => STDS.find(s => s.id === id);
 
-// =====================================================================
-// 状態（端末内に保存）
-// =====================================================================
 const KEY = "gentol-calc-v2";
 const st = { dim: "25", kind: "lin", std: "mach", c: {} };
-try { const s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (typeof s.dim === "string") st.dim = s.dim; if (KIND[s.kind]) st.kind = s.kind; if (S(s.std)) st.std = s.std; if (s.c) st.c = s.c; } catch (e) { /* 保存できない環境 */ }
+try { const s = JSON.parse(localStorage.getItem(KEY) || "{}"); if (typeof s.dim === "string") st.dim = s.dim; if (KIND[s.kind]) st.kind = s.kind; if (S(s.std)) st.std = s.std; if (s.c) st.c = s.c; } catch (e) { }
 for (const s of STDS) st.c[s.id] = Object.assign({}, s.def, st.c[s.id] || {});
 if (!RUB_CLS[st.c.rub.mode] || !RUB_CLS[st.c.rub.mode].includes(st.c.rub.cls)) Object.assign(st.c.rub, S("rub").def);
 if (!DIN_MAT[st.c.din.mat]) st.c.din.mat = 0;
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* 無視 */ } };
+const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { } };
 
-// =====================================================================
-// 描画
-// =====================================================================
-let last = null; // 直近の結果（コピー用）
+let last = null;
 const mq = q => !!(window.matchMedia && window.matchMedia(q).matches);
 const narrow = () => mq("(max-width: 899px)");
 const reduce = () => mq("(prefers-reduced-motion: reduce)");
@@ -448,7 +418,6 @@ function renderResult(p) {
   $("#resTitle").textContent = `結果：${s.name}`;
   $("#resSub").textContent = s.sub;
   let R = p ? s.solve(p, c) : null;
-  // 条件の欄のうち、等級の切り替えボタンで代わるものと、今は使わないものを隠す
   const hide = new Set(R && R.strip && R.strip.length ? (s.stripKeys || []) : []);
   if (s.show) for (const [k, v] of Object.entries(s.show(p))) if (!v) hide.add(k);
   $$("#conds [data-wrap]").forEach(w => w.hidden = hide.has(w.dataset.wrap));
@@ -473,7 +442,6 @@ function renderResult(p) {
 function update() {
   const p = parse(st.dim, st.kind);
   $("#dim").classList.toggle("bad", !!p && p.type === "bad");
-  // 記号を打って入れたときは、種類のボタンもそれに合わせる
   const k = p && p.typed ? p.type : st.kind;
   $$("#kind button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === k));
   $("#dimNote").textContent = !p ? "" : p.type === "bad" ? "数値として読めません" : p.typed && p.type !== st.kind ? `記号から「${KIND[p.type]}」として読みました` : "";
@@ -482,9 +450,6 @@ function update() {
 const full = () => { renderConds(); update(); };
 const toResult = () => { if (narrow() && $("#step3").scrollIntoView) $("#step3").scrollIntoView({ behavior: reduce() ? "auto" : "smooth", block: "start" }); };
 
-// =====================================================================
-// 操作
-// =====================================================================
 $("#dim").value = st.dim;
 $("#dim").addEventListener("input", e => { st.dim = e.target.value; update(); });
 $("#kind").addEventListener("click", e => { const b = e.target.closest("[data-v]"); if (!b) return; st.kind = b.dataset.v; const p = parse(st.dim); if (p && p.typed) { st.dim = p.str; $("#dim").value = st.dim; } update(); });
@@ -506,7 +471,6 @@ $("#step3").addEventListener("click", e => {
   if (b && last && last.R.strip) { Object.assign(st.c[st.std], last.R.strip[+b.dataset.strip].set); full(); return; }
   if (e.target.closest("#copyBtn")) copyResult();
 });
-// 早見表は狭い画面では閉じておく
 if (narrow()) $("#qtDetails").open = false;
 
 function toast(m) { const t = $("#toast"); t.textContent = m; t.hidden = false; clearTimeout(toast.h); toast.h = setTimeout(() => t.hidden = true, 1800); }
@@ -519,7 +483,6 @@ function copyResult() {
   try { navigator.clipboard.writeText(txt).then(() => toast("コピーしました"), fallback); } catch (err) { fallback(); }
 }
 
-// テーマ切替（自動 → ライト → ダーク）
 const themes = ["auto", "light", "dark"], tname = { auto: "自動", light: "ライト", dark: "ダーク" };
 let theme = document.documentElement.dataset.theme || "auto";
 const applyTheme = () => { if (theme === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme; $("#themeBtn").textContent = "表示：" + tname[theme]; };
@@ -528,7 +491,6 @@ applyTheme();
 
 full();
 
-// オフラインで使えるように Service Worker を登録する
 if ("serviceWorker" in navigator && location.protocol === "https:") {
-  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { /* 登録できない環境 */ }));
+  window.addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => { }));
 }

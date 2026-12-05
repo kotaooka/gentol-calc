@@ -31,4 +31,4 @@ node tests/test.js
 ## 公開ファイルを更新したとき
 - 公開しているファイル（ページ・JS・アイコン・文言）を変えたら `sw.js` の `VERSION` を上げる。上げないと PWA で古い版が残る。
 - 公開に新しいファイルを加えたら `sw.js` の `ASSETS` にも足す。
-- 見た目を変えたら `og.png` を作り直す（`tools/make_og.py`。手順はファイルの先頭）。
+- 見た目を変えたら `og.png` を作り直す（`tools/make_og.py`。手順は DEVELOPMENT.md の「ツールの使い方」）。

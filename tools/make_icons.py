@@ -1,4 +1,3 @@
-# アプリアイコンを作る（方眼の上に、寸法線と ± の公差）。python tools/make_icons.py（Pillow が必要）
 from pathlib import Path
 from PIL import Image, ImageDraw
 
@@ -6,12 +5,12 @@ OUT = Path(__file__).resolve().parent.parent / 'icons'
 BG, GRID, WHITE, BAND = (29, 92, 150), (50, 112, 168), (255, 255, 255), (170, 205, 240)
 
 def draw(size, maskable=False):
-    s = 4 * size  # 4 倍で描いて縮小（縁を滑らかにする）
+    s = 4 * size
     im = Image.new('RGBA', (s, s), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     if maskable:
         d.rectangle([0, 0, s, s], fill=BG)
-        k = 0.72  # 円形に切り抜かれても収まる大きさ
+        k = 0.72
     else:
         d.rounded_rectangle([0, 0, s - 1, s - 1], radius=s * 0.2, fill=BG)
         k = 1.0
@@ -24,22 +23,19 @@ def draw(size, maskable=False):
         im.putalpha(mask)
         d = ImageDraw.Draw(im)
     c = s / 2
-    P = lambda x, y: (c + x * s * k, c + y * s * k)  # 中心からの比率で置く
+    P = lambda x, y: (c + x * s * k, c + y * s * k)
     w = round(s * 0.03 * k)
-    # 寸法補助線（左右）と、その外側の公差の帯
     band = Image.new('RGBA', (s, s), (0, 0, 0, 0)); bd = ImageDraw.Draw(band)
     for x in (-0.30, 0.30):
         bd.rectangle([P(x - 0.04, 0.02), P(x + 0.04, 0.30)], fill=BAND + (80,))
     im.alpha_composite(band); d = ImageDraw.Draw(im)
     for x in (-0.30, 0.30):
         d.line([P(x, -0.02), P(x, 0.32)], fill=WHITE, width=w)
-    # 寸法線と矢印
     y = 0.16
     d.line([P(-0.30, y), P(0.30, y)], fill=WHITE, width=w)
     a = 0.07
     d.polygon([P(-0.30, y), P(-0.30 + a, y - a * 0.55), P(-0.30 + a, y + a * 0.55)], fill=WHITE)
     d.polygon([P(0.30, y), P(0.30 - a, y - a * 0.55), P(0.30 - a, y + a * 0.55)], fill=WHITE)
-    # ± の記号
     L = 0.12; cy = -0.20; bw = round(w * 1.25)
     d.line([P(-L, cy), P(L, cy)], fill=WHITE, width=bw)
     d.line([P(0, cy - L), P(0, cy + L)], fill=WHITE, width=bw)
