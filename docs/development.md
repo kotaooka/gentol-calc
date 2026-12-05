@@ -54,15 +54,30 @@ localStorage のキー `gentol-calc-v2`（寸法、選んだ規格、規格ご�
 
 ## ツールの使い方
 
+### `tools/screenshots.py`
+
+- README 用のスクリーンショットを撮り直す（docs/screenshots/ に保存）
+- Python 3.11 以上。スクリプトが一時的な HTTP サーバーを自分で立ててページを開くので、別のウィンドウで `http.server` を起動しなくてよい
+
+```
+pip install playwright && python -m playwright install chromium
+npm pack @fontsource/biz-udpgothic @fontsource/ibm-plex-mono  → 展開した 2 つのフォルダを 1 つのフォルダ（FONT_DIR）に置く
+python tools/screenshots.py FONT_DIR
+```
+
+- 画面と同じ字体（BIZ UDPGothic・IBM Plex Mono）で撮るため、Google Fonts への要求を FONT_DIR のフォントで返し、読み込めたことを確かめてから撮る（読めていなければ止まる）
+- ファイルの先頭（サーバー・字体の差し替え）は QC Workbench の全ツールで共通。qc-workbench-new-tool の `references/images.md` にそろえる
+
 ### `tools/make_og.py`
 
-- SNS 共有用の画像 og.png（1200×630）を作る
-- 文字は画像に焼き込む。字体は BIZ UDPゴシック（QC Workbench の DESIGN.md 2）
-- 実行: python tools/make_og.py [フォントのフォルダ]
+- SNS 共有用の画像 og.png（1200×630）を作る。ツール名・説明・札を変えたら作り直す
+- Python 3.11 以上と Pillow（`pip install pillow`）。字体は BIZ UDPゴシック（Google Fonts の `BIZUDPGothic-Regular.ttf`・`BIZUDPGothic-Bold.ttf`）
 
 ```
-BIZUDPGothic-Regular.ttf / -Bold.ttf（Google Fonts 版）を探す。省略時は C:\Windows\Fonts と ~/.fonts
+python tools/make_og.py [TTF のフォルダ]   （省略時は C:\Windows\Fonts と ~/.fonts を探す）
 ```
+
+- 直すのは上の「ツールごとに変えるところ」（名前・説明・札・右の図）だけ。下の共通部分は qc-workbench-new-tool の `references/images.md`（見本は cpk-calc）と同じに保つ
 
 ## コードの根拠（規格・資料）
 
