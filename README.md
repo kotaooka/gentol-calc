@@ -1,16 +1,36 @@
-# 普通公差計算機（gentol-calc）
+<div align="center">
 
-寸法を入れると、公差の指示がない寸法に当てはまる普通公差と、金属材料の板厚の許容差を表示する Web ツールです。寸法を 1 つ入れて規格を選ぶと、± の値と上下限、ほかの等級での値を出し、早見表の該当欄を色で示します。
+<img src="icons/icon-512.png" width="112" alt="">
 
-**https://kotaooka.github.io/gentol-calc/**
+<h1>普通公差計算機（gentol-calc）</h1>
+
+<p><b>寸法を入れると、公差の指示がない寸法に当てはまる普通公差と、金属材料の板厚の許容差を表示する Web ツールです。</b><br>
+寸法を 1 つ入れて規格を選ぶと、± の値と上下限、ほかの等級での値を出し、早見表の該当欄を色で示します。</p>
+
+<p>
+<a href="https://kotaooka.github.io/gentol-calc/"><b>Web 版を開く</b></a> ·
+<a href="https://kotaooka.github.io/qc-workbench/"><b>QC Workbench</b></a> ·
+<a href="#できること"><b>できること</b></a> ·
+<a href="#計算の検証"><b>計算の検証</b></a>
+</p>
+
+<p>
+<a href="https://github.com/kotaooka/gentol-calc/actions/workflows/test.yml"><img src="https://img.shields.io/github/actions/workflow/status/kotaooka/gentol-calc/test.yml?branch=main&style=flat&label=tests" alt="tests"></a>
+<img src="https://img.shields.io/badge/PWA-offline-1d5c96?style=flat" alt="PWA offline">
+<a href="LICENSE"><img src="https://img.shields.io/github/license/kotaooka/gentol-calc?style=flat&color=1d5c96" alt="License"></a>
+</p>
+
+<p>
+<img src="docs/screenshots/main.png" width="800" alt="機械加工の結果の画面">
+</p>
+
+</div>
 
 - インストールは不要で、ブラウザで開くだけで使えます
 - **入力したデータやファイルは、この端末の外に送りません**。計算はすべてブラウザの中で行います
 - 画面の字体（BIZ UDPゴシック・IBM Plex Mono）は Google Fonts から読み込むため、開いたときに Google のサーバーへ接続します
 - 入力した値と選んだ条件はこの端末のブラウザに自動で保存し、次に開いたときに続きから使えます
 - 一度開けば**オフラインでも動きます**。スマートフォンやPC にアプリとして追加することもできます
-
-![機械加工の結果の画面](docs/screenshots/main.png)
 
 ## できること
 
