@@ -7,6 +7,13 @@ NAME = ["普通公差計算機"]
 SUBTITLE = ["寸法を入れると普通公差と", "板厚の許容差を表示"]
 CHIPS = [["JIS B 0405", "JIS B 0403", "DIN 16901"], ["ISO 3302-1", "JIS G 3141"]]
 FIG_W = 380
+EN = "--en" in sys.argv
+if EN:
+    sys.argv.remove("--en")
+    OUT = "og-en.png"
+    NAME = ["General", "Tolerance", "Calculator"]
+    SUBTITLE = ["Enter a dimension to get general", "tolerances and thickness tolerances"]
+    CHIPS = [["ISO 2768", "JIS B 0403", "DIN 16901"], ["ISO 3302-1", "JIS G 3141"]]
 
 
 def figure(d, font):

@@ -56,5 +56,69 @@ for (const k of ["c1", "c2", "h1"]) chk(T.H4000[k], T.H4000[k].tH.length, T.H400
 for (const k of ["s250", "s800"]) chk(T.H4100.solid[k], T.H4100.solid[k].tH.length, 4, "H4100 " + k);
 ok(T.G3141A.v[2][2] === 0.05 && T.G3141B.v[0][0] === 0.015 && T.G4305STD.v[10][0] === 0.25 && T.H4000.c1.v[5][2] === 0.08 && T.H4100.solid.s250.v[0][2] === 0.15, "板厚代表値");
 
+// ---- 英語版 ----
+{
+  const fs = require("fs"), path = require("path"), assert = require("assert");
+  const test = (name, fn) => { try { fn(); ok(true, name); } catch (e) { ok(false, `${name}\n  ${e.message.split("\n").slice(0, 12).join("\n  ")}`); } };
+  const EN = require("../tools/make-en.js");
+  const { scan } = require("../tools/i18n-scan.js");
+  const DICT = JSON.parse(fs.readFileSync(path.join(__dirname, "..", "i18n", "en.json"), "utf8"));
+  const built = EN.build();
+  const onDisk = f => fs.readFileSync(path.join(__dirname, "..", f), "utf8").replace(/\r\n/g, "\n");
+  const visible = html => html.replace(/<!--[\s\S]*?-->|<style[\s\S]*?<\/style>|<script(?! type="application\/ld\+json")[\s\S]*?<\/script>/g, "");
+  const loadI18n = lang => {
+    global.I18N_EN = DICT;
+    global.document = { documentElement: { lang } };
+    delete require.cache[require.resolve("../js/i18n.js")];
+    require("../js/i18n.js");
+    const I = global.I18N;
+    delete global.document; delete global.I18N; delete global.I18N_EN;
+    return I;
+  };
+  test("英語版：index.html の文に全部訳がある", () => assert.deepStrictEqual(built.missing, []));
+  test("英語版：en/index.html が作り直されている", () => assert.strictEqual(onDisk("en/index.html"), built.html));
+  test("英語版：js/i18n-en.js が作り直されている", () => assert.strictEqual(onDisk("js/i18n-en.js"), built.js));
+  test("英語版：en/index.html に日本語が残っていない（言語のリンクを除く）", () => {
+    const left = visible(built.html).replace(">日本語</a>", "></a>").split("\n").filter(l => EN.JA.test(l));
+    const css = (built.html.match(/<style[\s\S]*?<\/style>/) || [""])[0].match(/content: "[^"]*"/g) || [];
+    assert.deepStrictEqual(left.concat(css.filter(c => EN.JA.test(c))), []);
+  });
+  const lits = scan();
+  test("英語版：JS のテンプレート文字列に日本語を直接書かない", () => assert.deepStrictEqual(lits.templates.map(t => t.text), []));
+  test("英語版：JS の日本語の文に全部訳がある", () => {
+    const miss = [...new Set(lits.strings.filter(s => EN.JA.test(s.text) && !(s.text in DICT)).map(s => s.text))];
+    assert.deepStrictEqual(miss, []);
+  });
+  // 規格の表の見出し・資料の説明・材料名などは、画面で I18N.label() を通して出す
+  const tableStrings = [...new Set(scan(["js/tables.js"]).strings.map(s => s.text).filter(s => EN.JA.test(s)))];
+  const IE = loadI18n("en"), IJ = loadI18n("ja");
+  test("英語版：規格の表の文がすべて英語になる（I18N.label）", () => {
+    assert.deepStrictEqual(tableStrings.filter(s => EN.JA.test(IE.label(s))), []);
+  });
+  test("英語版：日本語版では I18N.label が表の文をそのまま返す", () => {
+    assert.deepStrictEqual(tableStrings.filter(s => IJ.label(s) !== s), []);
+  });
+  test("英語版：使っていない訳が無い", () => {
+    const used = new Set([...built.used, ...lits.strings.map(s => s.text), ...tableStrings]);
+    assert.deepStrictEqual(Object.keys(DICT).filter(k => !used.has(k)), []);
+  });
+  test("英語版：訳に日本語が混ざらず、{0} などの差し込みが原文と同じ", () => {
+    for (const [k, v] of Object.entries(DICT)) {
+      assert.ok(!EN.JA.test(v), `日本語が残る：${v}`);
+      const ph = s => (s.match(/\{\d+\}/g) || []).sort().join();
+      assert.strictEqual(ph(v), ph(k), `差し込みが違う：${k}`);
+    }
+  });
+  test("英語版：t() と label() が訳と差し込みを返す", () => {
+    assert.strictEqual(IE.t("{0}超〜{1}", 3, 6), "over 3 to 6");
+    assert.strictEqual(IE.label("3超〜6"), "over 3 to 6");
+    assert.strictEqual(IE.label("t 1.6以下"), "t up to 1.6");
+    assert.strictEqual(IE.label("1250以上1600以下"), "1250 to 1600");
+    assert.strictEqual(IE.t("CT16"), "CT16");
+    assert.strictEqual(IJ.t("{0}超〜{1}", 3, 6), "3超〜6");
+    assert.strictEqual(IJ.label("t 1.6以下"), "t 1.6以下");
+  });
+}
+
 console.log(`${n} 件中 ${n - fail} 件一致`);
 process.exit(fail ? 1 : 0);
