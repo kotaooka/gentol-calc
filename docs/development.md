@@ -5,16 +5,23 @@
 ## ファイル構成
 
 ```
-index.html             画面（スタイルを含む）
+index.html             画面（スタイルを含む）。日本語版
+en/index.html          英語版の画面。tools/make-en.js が index.html と i18n/en.json から作る（手で直さない）
+i18n/en.json           英語の訳（日本語の文 → 英語の文の辞書）
+js/i18n.js             画面の文を <html lang> に合わせて訳す I18N.t() と、規格の表の見出し・文を訳す I18N.label()
+js/i18n-en.js          英語の辞書（window.I18N_EN）。tools/make-en.js が作る（手で直さない）
 js/tables.js           規格の表（JIS B 0405・B 0419・B 0408・B 0410・B 0403、DIN 16901、ISO 3302-1、JIS G 3141・G 4305・H 4000・H 4100）。Node でも読み込み可
 js/app.js              画面処理（規格ごとの条件と表引き STDS、結果と早見表、入力の保存、テーマ、Service Worker の登録）
 sw.js                  オフライン用のキャッシュ処理（Service Worker）
 manifest.webmanifest   アプリとして追加するための設定
 icons/                 アプリアイコン（tools/make_icons.py で作る）
-og.png                 SNS 共有用の画像（tools/make_og.py で作る）
+og.png / og-en.png     SNS 共有用の画像（tools/make_og.py で作る。英語は --en）
+README.en.md           英語の README
 docs/sources.md        表の出典と照合の状況
 docs/screenshots/      README のスクリーンショット（tools/screenshots.py で撮る）
-tests/test.js          表の検査テスト
+tests/test.js          表の検査テストと英語版のテスト
+tools/make-en.js       英語版を作る。tools/i18n-scan.js は JS の文字列を集める（テストが使う）
+tools/check-en.js      日本語版と英語版をブラウザで比べる（Playwright）
 .github/workflows/     push 時の自動テスト
 docs/development.md    この文書
 ```
@@ -23,6 +30,16 @@ docs/development.md    この文書
 
 - 表の値を直したら、`docs/sources.md` の照合の状況と、`js/tables.js` の各表の `src`（画面の表の下に出る文）も直してください
 - GitHub Pages は main ブランチのルートを公開しています
+
+## 英語版
+
+- 画面の文を変えたら、`i18n/en.json` に訳を足して `node tools/make-en.js` を実行する。訳が無い文があると、一覧を出して終了コード 1 で止まる
+- `js/app.js` の画面の文は `tr('日本語の文')` で囲む（`tr` は `I18N.t`）。値は `tr('幅{0} mmは表の範囲外です。', w)` のように `{0}` で差し込む（テンプレート文字列に日本語を直接書かない）
+- `js/tables.js` の見出し・注記・材料名は、表示するときに `lab()`（`I18N.label`）を通す。範囲の見出し（`3超〜6`・`1250以上1600以下`・`t 1.6以下` など）は形で訳すので、辞書には `{0}超〜{1}` などの形だけを置く。それ以外の文は辞書に原文のまま置く
+- 英語は数値と単位の間を空け（`25 mm`・`10 %`）、生成のときに改行しない空白（U+00A0）に置き換える
+- 規格の書き方は QC Workbench の DESIGN.md 6.5・6.8 のとおり（`JIS B 0405 (ISO 2768-1)`・`JIS B 0419 (ISO 2768-2)`。JIS B 0403・B 0408・B 0410 は JIS の番号だけ）
+- `node tests/test.js` が、訳の漏れ・使っていない訳・生成したファイルの食い違い・英語版に残った日本語・`{0}` の不一致・規格の表の文が英語になることを確かめる
+- 画面の動作は `node tools/check-en.js`（Playwright）で確かめる。全部の規格・寸法・条件・等級のボタン・コピー・早見表の開閉・表示切替で、日本語版と英語版の数値が一致することと、英語版に日本語が残らないこと、言語のリンク、入力の保存が共通であること
 
 ## テスト
 
@@ -62,7 +79,7 @@ localStorage のキー `gentol-calc-v2`（寸法、選んだ規格、規格ご�
 ```
 pip install playwright && python -m playwright install chromium
 npm pack @fontsource/biz-udpgothic @fontsource/ibm-plex-mono  → 展開した 2 つのフォルダを 1 つのフォルダ（FONT_DIR）に置く
-python tools/screenshots.py FONT_DIR
+python tools/screenshots.py FONT_DIR   # 英語版の en-*.png も撮る
 ```
 
 - 画面と同じ字体（BIZ UDPGothic・IBM Plex Mono）で撮るため、Google Fonts への要求を FONT_DIR のフォントで返し、読み込めたことを確かめてから撮る（読めていなければ止まる）
@@ -75,6 +92,7 @@ python tools/screenshots.py FONT_DIR
 
 ```
 python tools/make_og.py [TTF のフォルダ]   （省略時は C:\Windows\Fonts と ~/.fonts を探す）
+python tools/make_og.py --en              # og-en.png
 ```
 
 - 直すのは上の「ツールごとに変えるところ」（名前・説明・札・右の図）だけ。下の共通部分は qc-workbench-new-tool の `references/images.md`（見本は cpk-calc）と同じに保つ
