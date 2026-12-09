@@ -11,6 +11,7 @@ function load() {
   return {
     html: fs.readFileSync(path.join(ROOT, 'index.html'), 'utf8').replace(/\r\n/g, '\n'),
     dict: JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n', 'en.json'), 'utf8')),
+    manifest: fs.readFileSync(path.join(ROOT, 'manifest.webmanifest'), 'utf8'),
   };
 }
 
@@ -72,9 +73,16 @@ function build(src = load()) {
     return rel(attr(part).replace(/>([^<]+)</g, (m, text) => '>' + tr(text) + '<'));
   }).join('');
 
+  html = html.replace('<link rel="manifest" href="../manifest.webmanifest">', '<link rel="manifest" href="manifest.webmanifest">');
+  const mf = JSON.parse(src.manifest);
+  for (const k of ['name', 'short_name', 'description']) mf[k] = tr(mf[k]);
+  Object.assign(mf, { lang: 'en', id: './', start_url: './', scope: './' });
+  mf.icons = mf.icons.map(i => ({ ...i, src: '../' + i.src }));
+  const manifest = JSON.stringify(mf, null, 2) + '\n';
+
   const glued = Object.fromEntries(Object.entries(dict).map(([k, v]) => [k, glue(v)]));
   const js = 'window.I18N_EN = ' + JSON.stringify(glued, Object.keys(dict).sort(), 2) + ';\n';
-  return { html, js, missing: [...missing], used: [...used] };
+  return { html, js, manifest, missing: [...missing], used: [...used] };
 }
 
 if (require.main === module) {
@@ -86,7 +94,8 @@ if (require.main === module) {
   fs.mkdirSync(path.join(ROOT, 'en'), { recursive: true });
   fs.writeFileSync(path.join(ROOT, 'en', 'index.html'), out.html);
   fs.writeFileSync(path.join(ROOT, 'js', 'i18n-en.js'), out.js);
-  console.log('en/index.html と js/i18n-en.js を書きました。');
+  fs.writeFileSync(path.join(ROOT, 'en', 'manifest.webmanifest'), out.manifest);
+  console.log('en/index.html・en/manifest.webmanifest・js/i18n-en.js を書きました。');
 }
 
 module.exports = { build, JA };

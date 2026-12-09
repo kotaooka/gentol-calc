@@ -78,6 +78,13 @@ ok(T.G3141A.v[2][2] === 0.05 && T.G3141B.v[0][0] === 0.015 && T.G4305STD.v[10][0
   test("英語版：index.html の文に全部訳がある", () => assert.deepStrictEqual(built.missing, []));
   test("英語版：en/index.html が作り直されている", () => assert.strictEqual(onDisk("en/index.html"), built.html));
   test("英語版：js/i18n-en.js が作り直されている", () => assert.strictEqual(onDisk("js/i18n-en.js"), built.js));
+  test("英語版：en/manifest.webmanifest が作り直されていて、英語で英語版を開く", () => {
+    assert.strictEqual(onDisk("en/manifest.webmanifest"), built.manifest);
+    const m = JSON.parse(built.manifest);
+    assert.strictEqual(m.lang, "en");
+    assert.ok(!EN.JA.test(m.name + m.short_name + m.description));
+    assert.ok(built.html.includes('<link rel="manifest" href="manifest.webmanifest">'));
+  });
   test("英語版：en/index.html に日本語が残っていない（言語のリンクを除く）", () => {
     const left = visible(built.html).replace(">日本語</a>", "></a>").split("\n").filter(l => EN.JA.test(l));
     const css = (built.html.match(/<style[\s\S]*?<\/style>/) || [""])[0].match(/content: "[^"]*"/g) || [];

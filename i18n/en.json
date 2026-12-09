@@ -2,6 +2,7 @@
   "普通公差計算機・早見表｜JIS B 0405・プレス・樹脂・鋳造": "General Tolerance Calculator | ISO 2768, Plastics, Castings",
   "寸法を入れると、機械加工（JIS B 0405・B 0419）・金属プレス加工品（JIS B 0408）・せん断加工品（JIS B 0410）・樹脂成形品（DIN 16901）・鋳造品（JIS B 0403）・ゴム製品（ISO 3302-1）の普通公差と、鋼板・ステンレス鋼板・アルミ板・アルミ押出形材の板厚許容差を表示する": "Shows the general tolerance for a dimension you enter: machined parts (JIS B 0405 (ISO 2768-1), JIS B 0419 (ISO 2768-2)), metal stampings (JIS B 0408), sheared sheet metal (JIS B 0410), plastic moldings (DIN 16901), castings (JIS B 0403) and rubber products (ISO 3302-1), plus thickness tolerances for steel, stainless steel and aluminum sheet and aluminum extrusions.",
   "普通公差計算機：寸法と規格から出した普通公差と、該当欄を強調した早見表": "General Tolerance Calculator: the general tolerance for a dimension and standard, with the matching cell highlighted in the lookup table",
+  "機械加工・プレス加工品・せん断加工品・樹脂成形品・鋳造品・ゴム製品の普通公差と、金属材料の板厚許容差を表示する": "Shows general tolerances for machined parts, stampings, sheared sheet metal, plastic moldings, castings and rubber products, plus thickness tolerances for sheet metal",
   "普通公差計算機": "General Tolerance Calculator",
   "普通公差": "General tolerances",
   "開く": "Show",

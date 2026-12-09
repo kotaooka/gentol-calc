@@ -14,6 +14,7 @@ js/tables.js           規格の表（JIS B 0405・B 0419・B 0408・B 0410・B 
 js/app.js              画面処理（規格ごとの条件と表引き STDS、結果と早見表、入力の保存、テーマ、Service Worker の登録）
 sw.js                  オフライン用のキャッシュ処理（Service Worker）
 manifest.webmanifest   アプリとして追加するための設定
+en/manifest.webmanifest 英語版をアプリとして追加するための設定。tools/make-en.js が manifest.webmanifest と i18n/en.json から作る（手で直さない）
 icons/                 アプリアイコン（tools/make_icons.py で作る）
 og.png / og-en.png     SNS 共有用の画像（tools/make_og.py で作る。英語は --en）
 README.en.md           英語の README
@@ -34,6 +35,7 @@ docs/development.md    この文書
 ## 英語版
 
 - 画面の文を変えたら、`i18n/en.json` に訳を足して `node tools/make-en.js` を実行する。訳が無い文があると、一覧を出して終了コード 1 で止まる
+- `manifest.webmanifest` の name・short_name・description を変えたときも `node tools/make-en.js` を実行する。英語版の `en/manifest.webmanifest`（`lang` は `en`、`id`・`start_url`・`scope` は `./`、アイコンは `../icons/…`）を作り直し、英語版の `<link rel="manifest">` はそれを指す
 - `js/app.js` の画面の文は `tr('日本語の文')` で囲む（`tr` は `I18N.t`）。値は `tr('幅{0} mmは表の範囲外です。', w)` のように `{0}` で差し込む（テンプレート文字列に日本語を直接書かない）
 - `js/tables.js` の見出し・注記・材料名は、表示するときに `lab()`（`I18N.label`）を通す。範囲の見出し（`3超〜6`・`1250以上1600以下`・`t 1.6以下` など）は形で訳すので、辞書には `{0}超〜{1}` などの形だけを置く。それ以外の文は辞書に原文のまま置く
 - 英語は数値と単位の間を空け（`25 mm`・`10 %`）、生成のときに改行しない空白（U+00A0）に置き換える
