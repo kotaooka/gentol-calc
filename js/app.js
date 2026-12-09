@@ -240,7 +240,7 @@ const STDS = [
         rules([tr("材料と公差グループの対応はDIN 16901表1の「一般公差」の列によります。UF/MF無機充塡は資料で食い違うため外しました。"), tr("表1の注記：無強化の結晶性樹脂で肉厚が4 mmを超える場合は1つ上のグループを使います。")]);
     } },
 
-  { id: "cast", group: tr("普通公差"), name: tr("鋳造品"), sub: tr("JIS B 0403（ISO 8062）"),
+  { id: "cast", group: tr("普通公差"), name: tr("鋳造品"), sub: tr("JIS B 0403"),
     def: { ct: 9, wall: false }, stripKeys: [],
     brief: c => `CT${c.ct}${c.wall ? tr("・肉厚") : ""}`,
     ui: c => selUI("ct", tr("鋳造公差等級（CT）"), Array.from({ length: 16 }, (_, i) => [i + 1, "CT" + (i + 1)]), c.ct) +
