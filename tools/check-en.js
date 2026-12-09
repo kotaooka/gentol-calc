@@ -128,6 +128,17 @@ async function leftovers(page) {
     for (let i = 0; i < strips; i++) await both(`${id} 等級ボタン ${i}`, async pg => { const b = await pg.$$('.strip button'); if (b[i]) await b[i].click(); });
     await both(`${id} コピー`, async pg => { if (await pg.$('#copyBtn')) { await pg.click('#copyBtn'); await pg.waitForTimeout(50); } });
   }
+  // 公差グループを直接選んだときの規格ボタンの小さな字は「G130」
+  for (const [lang, pg] of [['ja', ja], ['en', en]]) {
+    await pg.click('#pick [data-std="din"]');
+    const groups = await pg.evaluate(() => [...document.querySelectorAll('#c-mat option')].slice(-4).map(o => o.value));
+    for (const [k, v] of groups.entries()) {
+      await pg.selectOption('#c-mat', v);
+      const ps = await pg.$eval('#pick [data-std="din"] .ps', e => e.textContent);
+      const want = `G${130 + 10 * k}`;
+      if (!ps.startsWith(want + (lang === 'ja' ? '・' : ', '))) problems.push(`公差グループを直接選んだときの規格ボタンの字が「${want}」で始まらない（${lang}）: ${ps}`);
+    }
+  }
   for (const b of ['#qtDetails > summary', '#qtDetails > summary', '#themeBtn', '#themeBtn', '#themeBtn']) await both(`${b} を押す`, pg => pg.click(b));
   const copied = await en.evaluate(() => window.__copied);
   if (!copied.startsWith('Dimension\tStandard')) problems.push('英語版のコピーの見出しが違う: ' + copied.split('\n')[0]);

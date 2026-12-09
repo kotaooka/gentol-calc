@@ -97,7 +97,7 @@ function thkTable(T, L, nRows) {
 }
 
 const PRN = { P: tr("打抜き"), D: tr("曲げ・絞り") };
-const matShort = i => { const n = DIN_MAT[i][0]; const g = n.match(/^グループ (\d+)/); if (g) return "G" + g[1]; const x = lab(n).split(/ \/ |（|、| \(|, /)[0]; return / \/ |、/.test(n) ? tr("{0} ほか", x) : x; };
+const matShort = i => { const n = DIN_MAT[i][0]; const g = n.match(/^グループ(\d+)を直接選ぶ$/); if (g) return "G" + g[1]; const x = lab(n).split(/ \/ |（|、| \(|, /)[0]; return / \/ |、/.test(n) ? tr("{0} ほか", x) : x; };
 const STDS = [
   { id: "mach", group: tr("普通公差"), name: tr("機械加工"), sub: tr("JIS B 0405 / B 0419"),
     def: { lin: "m", geo: "K", side: "" }, stripKeys: ["lin"],
