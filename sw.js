@@ -1,4 +1,4 @@
-const VERSION = 'v1.4.0';
+const VERSION = 'v1.4.1';
 const APP_CACHE = `gentol-calc-${VERSION}`;
 const FONT_CACHE = 'gentol-calc-fonts';
 

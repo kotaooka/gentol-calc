@@ -39,7 +39,6 @@ window.I18N_EN = {
   "ISO 3302-1押出品の断面・支持なし（±mm）": "ISO 3302-1 unsupported extruded sections (±mm)",
   "JIS B 0403:1995（2014年に正誤票、数値の変更なし）。日本ベアリング（NBK）の抜粋とISO 8062を引く資料の、同じ数値の並びを表に組み直したもの。": "JIS B 0403:1995 (erratum issued in 2014, no change to values). Rebuilt into a table from the same sequence of values in an excerpt by Nippon Bearing (NBK) and in sources citing ISO 8062.",
   "JIS B 0403表1鋳造公差（全幅mm）": "JIS B 0403 Table 1, casting tolerances (total, mm)",
-  "JIS B 0403（ISO 8062）": "JIS B 0403",
   "JIS B 0405 / B 0419": "JIS B 0405 (ISO 2768-1) / JIS B 0419 (ISO 2768-2)",
   "JIS B 0405-{0}　／　幾何も含めるときJIS B 0419-{0}{1}": "JIS B 0405-{0} / with geometrical tolerances: JIS B 0419-{0}{1}",
   "JIS B 0405:1991（ISO 2768-1）、JIS B 0419:1991（ISO 2768-2）。表の値は規格の内容から起こしたもので、規格票との照合はまだです。": "JIS B 0405:1991 (ISO 2768-1) and JIS B 0419:1991 (ISO 2768-2). The values were compiled from the content of the standards and have not yet been checked against the standard documents.",
