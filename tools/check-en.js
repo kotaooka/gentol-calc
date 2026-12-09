@@ -139,10 +139,31 @@ async function leftovers(page) {
   const shared = await open('en/', { dim: '42', kind: 'lin', std: 'cast', c: { cast: { ct: 7, wall: true } } });
   const sv = await shared.evaluate(() => [document.getElementById('dim').value, document.querySelector('#pick [aria-pressed="true"]').dataset.std]);
   if (sv.join() !== '42,cast') problems.push('英語版が保存した入力を読まない: ' + sv);
+  const LATE = ['#kind', '#pick', '#step3', '#tables'];
+  let shifts = 0;
+  for (const lang of ['', 'en/']) {
+    const fresh = fs.readFileSync(path.join(ROOT, lang, 'index.html'), 'utf8');
+    for (const width of [390, 1280]) {
+      const c2 = await browser.newContext({ serviceWorkers: 'block', viewport: { width, height: 800 } });
+      await c2.route(/\.js$/, async r => { await new Promise(z => setTimeout(z, 400)); await r.continue(); });
+      await c2.addInitScript(() => { window.__cls = 0; new PerformanceObserver(l => { for (const e of l.getEntries()) if (!e.hadRecentInput) window.__cls += e.value; }).observe({ type: 'layout-shift', buffered: true }); });
+      const pg = await c2.newPage();
+      await pg.goto(base + lang, { waitUntil: 'networkidle' });
+      await pg.waitForTimeout(500);
+      const r = await pg.evaluate(([html, sels]) => {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        return { cls: window.__cls, diff: sels.filter(s => doc.querySelector(s).outerHTML !== document.querySelector(s).outerHTML) };
+      }, [fresh, LATE]);
+      if (r.cls > 0.02) problems.push(`開いた直後に画面がずれる（${lang || 'ja/'} ${width}px、JS を 400 ms 遅らせて CLS ${r.cls.toFixed(3)}）`);
+      if (width === 1280 && r.diff.length) problems.push(`HTML に書いた最初の表示が、スクリプトが入れる中身と違う（${lang || 'ja/'}）: ${r.diff.join(' ')}`);
+      shifts++;
+      await c2.close();
+    }
+  }
   await browser.close();
   srv.close();
   errors.forEach(e => problems.push('コンソールのエラー ' + e));
-  console.log(`日英の数値の比較 ${compared} 回、英語版の日本語の残りの確認 ${checked} 回（規格 ${ids.length} 件 × 寸法 ${DIMS.length} 通り・全部の条件・等級ボタン・コピー・早見表の開閉・表示切替）`);
+  console.log(`日英の数値の比較 ${compared} 回、英語版の日本語の残りの確認 ${checked} 回（規格 ${ids.length} 件 × 寸法 ${DIMS.length} 通り・全部の条件・等級ボタン・コピー・早見表の開閉・表示切替）、開いた直後のずれの確認 ${shifts} 回`);
   if (problems.length) { problems.slice(0, 40).forEach(p => console.log('✕ ' + p)); console.log(`問題 ${problems.length} 件`); process.exit(1); }
   console.log('問題なし');
 })();

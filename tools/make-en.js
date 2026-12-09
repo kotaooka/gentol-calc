@@ -55,6 +55,7 @@ function build(src = load()) {
     ['<a class="home" href="https://kotaooka.github.io/qc-workbench/"', '<a class="home" href="https://kotaooka.github.io/qc-workbench/en/"'],
     ['<a class="btn lang" href="en/" hreflang="en" lang="en">English</a>', '<a class="btn lang" href="../" hreflang="ja" lang="ja">日本語</a>'],
     ['<script src="js/i18n.js"></script>', '<script src="js/i18n-en.js"></script>\n<script src="js/i18n.js"></script>'],
+    ['<span class="std2" id="resSub">JIS B 0405 / B 0419</span>', `<span class="std2" id="resSub">${dict['JIS B 0405 / B 0419']}</span>`],
   ];
   let html = src.html;
   for (const [from, to] of swaps) {
