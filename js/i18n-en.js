@@ -264,6 +264,7 @@ window.I18N_EN = {
   "樹脂成形品": "Plastic moldings",
   "機械加工": "Machining",
   "機械加工 / プレス / 樹脂 / 鋳造 / ゴム / 板厚": "Machined / Stamped / Plastic / Cast / Rubber / Thickness",
+  "機械加工・プレス加工品・せん断加工品・樹脂成形品・鋳造品・ゴム製品の普通公差と、金属材料の板厚許容差を表示する": "Shows general tolerances for machined parts, stampings, sheared sheet metal, plastic moldings, castings and rubber products, plus thickness tolerances for sheet metal",
   "無強化の結晶性樹脂で、肉厚が4 mmを超える（1つ上のグループを使う）": "Unreinforced semi-crystalline plastic with walls over 4 mm thick (use the next group up)",
   "照合が足りない値": "Value not fully verified",
   "熱間": "Hot",
