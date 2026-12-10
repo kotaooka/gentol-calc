@@ -51,6 +51,8 @@ def open_page(b, state=STATE, path='index.html', **ctx):
     pg.goto(URL.replace('index.html', path)); pg.wait_for_load_state('networkidle')
     pg.evaluate(f"localStorage.setItem('gentol-calc-v2', {state!r})"); pg.reload(); pg.wait_for_load_state('networkidle')
     ok = pg.evaluate("""async (s) => { await document.fonts.ready;
+        await document.fonts.load("15px 'BIZ UDPGothic'", s);
+        await document.fonts.load("15px 'IBM Plex Mono'", "0.2");
         return [document.fonts.check("15px 'BIZ UDPGothic'", s), document.fonts.check("15px 'IBM Plex Mono'", "0.2")]; }""", 'General' if path.startswith('en/') else '普通公差')
     assert all(ok), f'フォント未読込: {ok}'
     pg.wait_for_timeout(300)
