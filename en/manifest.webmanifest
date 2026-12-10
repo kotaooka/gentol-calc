@@ -1,6 +1,6 @@
 {
   "name": "General Tolerance Calculator",
-  "short_name": "General tolerances",
+  "short_name": "Gen. Tol.",
   "description": "Shows general tolerances for machined parts, stampings, sheared sheet metal, plastic moldings, castings and rubber products, plus thickness tolerances for sheet metal",
   "lang": "en",
   "id": "./",
