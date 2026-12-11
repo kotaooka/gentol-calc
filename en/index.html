@@ -40,7 +40,7 @@
 <style>
 /* レイアウト：スマホは上から ① 寸法 → ② 規格（各規格の値と条件の要約を先に表示）→ ③ 結果と条件 → 早見表。幅 900 px 以上は左に ①②、右に ③ の 2 列。配色・字体は QC Workbench の DESIGN.md に従う */
 :root {
-  --bg: #eef1f4; --surface: #ffffff; --ink: #15212c; --ink2: #475563; --muted: #74818e;
+  --bg: #eef1f4; --surface: #ffffff; --ink: #15212c; --ink2: #475563; --muted: #5e6a77;
   --line: #d5dce3; --grid: #e4e9ee; --accent: #1d5c96; --accent-ink: #ffffff; --accent-weak: #e1ebf5;
   --warn: #8a5300; --warn-weak: #f8ecd9; --ng: #ad2a22; --ng-weak: #f8e4e2;
   --f-ui: "BIZ UDPGothic", "Hiragino Sans", "Yu Gothic UI", "Meiryo", system-ui, sans-serif;
@@ -111,8 +111,9 @@ button:focus-visible, select:focus-visible, input:focus-visible { outline: 2px s
 .pick .pv.na { font: .76rem var(--f-ui); color: var(--muted); }
 .pick .ps { font-size: .74rem; color: var(--muted); overflow-wrap: anywhere; }
 .pick .pn { overflow-wrap: anywhere; }
-.pick button.off { opacity: .55; }
-.pick button.off[aria-pressed="true"] { opacity: 1; }
+.pick button.off .pn, .pick button.off .pv { color: var(--muted); }
+.pick button[aria-pressed="true"] .pn { color: var(--ink); }
+.pick button[aria-pressed="true"] .ps, .pick button[aria-pressed="true"] .pv.na { color: var(--ink2); }
 
 /* ③ 結果と条件 */
 .conds { display: flex; flex-direction: column; gap: 12px; }
@@ -138,6 +139,7 @@ input[type="text"] { font: 500 .95rem var(--f-num); }
 .strip button { min-height: 48px; font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; text-align: center; font-family: var(--f-num); font-size: .88rem; cursor: pointer; }
 .strip button b { display: block; font: .72rem var(--f-ui); color: var(--muted); }
 .strip button[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-weak); }
+.strip button[aria-pressed="true"] b { color: var(--ink2); }
 .strip button:hover { border-color: var(--accent); }
 .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
 .card { border: 1px solid var(--line); border-radius: 6px; padding: 10px 12px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
